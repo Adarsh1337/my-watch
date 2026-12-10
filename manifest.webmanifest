@@ -1,0 +1,11 @@
+{
+  "name": "My Watch",
+  "short_name": "My Watch",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ECEFF1",
+  "theme_color": "#ECEFF1",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ECEFF1">
+  <title>My Watch</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>My Watch</h1>
+    <button id="link" class="link" type="button" data-state="off">Connect</button>
+  </header>
+
+  <main>
+    <!-- Today -->
+    <section id="view-today" class="view">
+      <div class="screen" id="screen">
+        <div class="screen-off" id="screen-off">
+          <p>Your watch isn't connected.</p>
+          <button id="connect" class="primary" type="button">Connect watch</button>
+          <p class="hint" id="bt-hint"></p>
+        </div>
+        <div class="screen-on" id="screen-on" hidden>
+          <p class="clock"><span id="w-time">--:--</span><span id="w-ampm" class="ampm"></span></p>
+          <p class="date" id="w-date"></p>
+          <p class="steps"><span id="w-steps">0</span></p>
+          <p class="steps-label">steps today</p>
+          <p class="sub"><span id="w-dist">0.00 km</span><span id="w-kcal">0 kcal</span></p>
+        </div>
+      </div>
+
+      <div class="quick">
+        <button type="button" id="sync-time" disabled>Set watch time</button>
+        <button type="button" id="find" disabled>Find watch</button>
+      </div>
+
+      <ul class="readings">
+        <li class="reading" data-kind="heart">
+          <div class="reading-text">
+            <h2>Heart rate</h2>
+            <p class="value"><span data-v>–</span> <small>bpm</small></p>
+            <p class="when" data-when>Not measured yet</p>
+          </div>
+          <svg class="spark" data-spark viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <button type="button" class="measure" data-measure="heart" disabled>Measure</button>
+        </li>
+        <li class="reading" data-kind="oxygen">
+          <div class="reading-text">
+            <h2>Blood oxygen</h2>
+            <p class="value"><span data-v>–</span> <small>%</small></p>
+            <p class="when" data-when>Not measured yet</p>
+          </div>
+          <svg class="spark" data-spark viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <button type="button" class="measure" data-measure="oxygen" disabled>Measure</button>
+        </li>
+        <li class="reading" data-kind="pressure">
+          <div class="reading-text">
+            <h2>Blood pressure</h2>
+            <p class="value"><span data-v>–</span> <small>mmHg</small></p>
+            <p class="when" data-when>Not measured yet</p>
+          </div>
+          <svg class="spark" data-spark viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <button type="button" class="measure" data-measure="pressure" disabled>Measure</button>
+        </li>
+        <li class="reading" data-kind="sleep">
+          <div class="reading-text">
+            <h2>Sleep</h2>
+            <p class="value"><span data-v>–</span> <small>h</small></p>
+            <p class="when" data-when>No sleep recorded yet</p>
+          </div>
+          <svg class="spark" data-spark viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </li>
+      </ul>
+      <p class="fine">Watch readings are estimates, not medical measurements.</p>
+    </section>
+
+    <!-- History -->
+    <section id="view-history" class="view" hidden>
+      <div class="kinds" role="tablist" aria-label="History type">
+        <button type="button" role="tab" data-kind="steps" aria-selected="true">Steps</button>
+        <button type="button" role="tab" data-kind="heart" aria-selected="false">Heart</button>
+        <button type="button" role="tab" data-kind="oxygen" aria-selected="false">Oxygen</button>
+        <button type="button" role="tab" data-kind="pressure" aria-selected="false">Pressure</button>
+        <button type="button" role="tab" data-kind="sleep" aria-selected="false">Sleep</button>
+      </div>
+      <figure class="chart">
+        <svg id="chart" viewBox="0 0 320 160" role="img" aria-label="History chart"></svg>
+      </figure>
+      <button type="button" id="sync-history" class="primary wide" disabled>Get records from watch</button>
+      <ol class="records" id="records"></ol>
+    </section>
+
+    <!-- Watch -->
+    <section id="view-watch" class="view" hidden>
+      <h2 class="section-title">Watch settings</h2>
+      <form id="settings" class="settings">
+        <label class="row"><span>Raise wrist to wake</span><input type="checkbox" name="raiseToWake"></label>
+        <label class="row"><span>24-hour clock</span><input type="checkbox" name="hour24"></label>
+        <label class="row"><span>Silent mode</span><input type="checkbox" name="silent"></label>
+        <label class="row"><span>Worn on right hand</span><input type="checkbox" name="rightHand"></label>
+        <label class="row"><span>Brightness</span><input type="range" name="brightness" min="1" max="5" step="1"></label>
+        <label class="row"><span>Move reminder</span>
+          <select name="sedentaryMinutes">
+            <option value="0">Off</option><option value="30">Every 30 min</option>
+            <option value="60">Every hour</option><option value="90">Every 90 min</option>
+            <option value="120">Every 2 hours</option>
+          </select>
+        </label>
+        <label class="row"><span>Watch language</span><select name="language" id="lang"></select></label>
+        <button type="submit" class="primary wide" id="save-settings" disabled>Save to watch</button>
+      </form>
+
+      <h2 class="section-title">About this watch</h2>
+      <dl class="about">
+        <dt>Firmware</dt><dd id="i-fw">–</dd>
+        <dt>Hardware</dt><dd id="i-hw">–</dd>
+        <dt>Screen type</dt><dd id="i-dial">–</dd>
+        <dt>Battery</dt><dd id="i-bat">–</dd>
+      </dl>
+
+      <details class="log">
+        <summary>Bluetooth log</summary>
+        <pre id="log"></pre>
+      </details>
+      <button type="button" id="forget" class="quiet wide">Disconnect and forget watch</button>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" data-view="today" aria-current="page">Today</button>
+    <button type="button" data-view="history">History</button>
+    <button type="button" data-view="watch">Watch</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
